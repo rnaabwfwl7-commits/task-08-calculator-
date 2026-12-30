@@ -1,0 +1,309 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>آلة حاسبة تفاعلية</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #172554, #0f766e);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .calculator {
+            width: 100%;
+            max-width: 350px;
+            background: #172033;
+            padding: 22px;
+            border-radius: 22px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.35);
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            font-size: 23px;
+            margin-bottom: 20px;
+        }
+
+        .display {
+            background: #e8edf2;
+            color: #172033;
+            height: 85px;
+            border-radius: 12px;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 15px;
+            font-size: 35px;
+            font-weight: bold;
+            overflow: hidden;
+            direction: ltr;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        button {
+            height: 60px;
+            border: none;
+            border-radius: 12px;
+            font-size: 23px;
+            font-weight: bold;
+            cursor: pointer;
+            background: #334155;
+            color: white;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            filter: brightness(1.2);
+            transform: scale(1.04);
+        }
+
+        .operator {
+            background: #0f766e;
+        }
+
+        .clear {
+            background: #dc6b42;
+        }
+
+        .equal {
+            background: #d6a83f;
+            color: #172033;
+        }
+
+        .zero {
+            grid-column: span 2;
+        }
+
+        .keyboard-help {
+            color: #dbeafe;
+            text-align: center;
+            font-size: 13px;
+            line-height: 1.8;
+            margin-top: 20px;
+        }
+
+        .keyboard-help h3 {
+            color: #e8c66a;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="calculator">
+
+        <h1>آلة حاسبة JavaScript</h1>
+
+        <div class="display" id="display">0</div>
+
+        <div class="buttons">
+            <button class="clear" onclick="clearDisplay()">C</button>
+            <button class="clear" onclick="deleteLast()">⌫</button>
+            <button class="operator" onclick="percentage()">%</button>
+            <button class="operator" onclick="chooseOperator('/')">÷</button>
+
+            <button onclick="appendNumber('7')">7</button>
+            <button onclick="appendNumber('8')">8</button>
+            <button onclick="appendNumber('9')">9</button>
+            <button class="operator" onclick="chooseOperator('*')">×</button>
+
+            <button onclick="appendNumber('4')">4</button>
+            <button onclick="appendNumber('5')">5</button>
+            <button onclick="appendNumber('6')">6</button>
+            <button class="operator" onclick="chooseOperator('-')">−</button>
+
+            <button onclick="appendNumber('1')">1</button>
+            <button onclick="appendNumber('2')">2</button>
+            <button onclick="appendNumber('3')">3</button>
+            <button class="operator" onclick="chooseOperator('+')">+</button>
+
+            <button class="zero" onclick="appendNumber('0')">0</button>
+            <button onclick="appendDecimal()">.</button>
+            <button class="equal" onclick="calculate()">=</button>
+        </div>
+
+        <div class="keyboard-help">
+            <h3>اختصارات لوحة المفاتيح</h3>
+            استخدم 0-9 لإدخال الأرقام، و + - * / للعمليات الحسابية.
+            <br>
+            Enter أو = لحساب النتيجة.
+            <br>
+            Escape للمسح، و Backspace لحذف آخر رقم.
+        </div>
+
+    </div>
+
+    <script>
+        const display = document.getElementById("display");
+
+        let currentValue = "0";
+        let previousValue = "";
+        let operator = null;
+        let shouldReset = false;
+
+        function updateDisplay() {
+            display.textContent = currentValue;
+        }
+
+        function appendNumber(number) {
+            if (currentValue === "Error") {
+                clearDisplay();
+            }
+
+            if (shouldReset) {
+                currentValue = number;
+                shouldReset = false;
+            } else {
+                currentValue =
+                    currentValue === "0" ? number : currentValue + number;
+            }
+
+            updateDisplay();
+        }
+
+        function appendDecimal() {
+            if (currentValue === "Error") {
+                clearDisplay();
+            }
+
+            if (shouldReset) {
+                currentValue = "0.";
+                shouldReset = false;
+            } else if (!currentValue.includes(".")) {
+                currentValue += ".";
+            }
+
+            updateDisplay();
+        }
+
+        function chooseOperator(selectedOperator) {
+            if (currentValue === "Error") return;
+
+            if (operator !== null && !shouldReset) {
+                calculate();
+            }
+
+            previousValue = currentValue;
+            operator = selectedOperator;
+            shouldReset = true;
+        }
+
+        function calculate() {
+            if (operator === null || previousValue === "") return;
+
+            const first = parseFloat(previousValue);
+            const second = parseFloat(currentValue);
+            let result;
+
+            switch (operator) {
+                case "+":
+                    result = first + second;
+                    break;
+
+                case "-":
+                    result = first - second;
+                    break;
+
+                case "*":
+                    result = first * second;
+                    break;
+
+                case "/":
+                    if (second === 0) {
+                        currentValue = "Error";
+                        operator = null;
+                        previousValue = "";
+                        shouldReset = true;
+                        updateDisplay();
+                        return;
+                    }
+                    result = first / second;
+                    break;
+            }
+
+            currentValue = String(
+                Number(result.toPrecision(12))
+            );
+
+            operator = null;
+            previousValue = "";
+            shouldReset = true;
+
+            updateDisplay();
+        }
+
+        function clearDisplay() {
+            currentValue = "0";
+            previousValue = "";
+            operator = null;
+            shouldReset = false;
+            updateDisplay();
+        }
+
+        function deleteLast() {
+            if (currentValue === "Error" || shouldReset) {
+                clearDisplay();
+                return;
+            }
+
+            currentValue = currentValue.length > 1
+                ? currentValue.slice(0, -1)
+                : "0";
+
+            if (currentValue === "-") {
+                currentValue = "0";
+            }
+
+            updateDisplay();
+        }
+
+        function percentage() {
+            if (currentValue === "Error") return;
+
+            currentValue = String(parseFloat(currentValue) / 100);
+            shouldReset = true;
+            updateDisplay();
+        }
+
+        document.addEventListener("keydown", function(event) {
+            if (event.key >= "0" && event.key <= "9") {
+                appendNumber(event.key);
+            } else if (event.key === ".") {
+                appendDecimal();
+            } else if (["+", "-", "*", "/"].includes(event.key)) {
+                chooseOperator(event.key);
+            } else if (event.key === "Enter" || event.key === "=") {
+                event.preventDefault();
+                calculate();
+            } else if (event.key === "Escape") {
+                clearDisplay();
+            } else if (event.key === "Backspace") {
+                deleteLast();
+            }
+        });
+    </script>
+
+</body>
+</html>
